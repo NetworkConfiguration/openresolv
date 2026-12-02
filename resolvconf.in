@@ -1155,8 +1155,10 @@ if [ "$cmd" = r ] || [ "$cmd" = R ]; then
 	if [ "$cmd" = r ]; then
 		eval "$RESTARTCMD"
 	else
-		echo "$RESTARTCMD" |
-			sed -e '/^$/d' -e 's/^			//g'
+		printf '%s\n' "$RESTARTCMD" | while IFS= read -r line; do
+			[ -n "$line" ] || continue
+			printf '%s\n' "${line#'			'}" || exit $?
+		done
 	fi
 	exit $?
 fi
